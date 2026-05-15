@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { candidateService } from '../services/api';
 import CandidateCard from '../components/CandidateCard';
 import { Briefcase, Target, Search, X, CheckCircle2, ShieldAlert, Award } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 const JobMatching = () => {
   const [loading, setLoading] = useState(false);
@@ -154,6 +155,25 @@ const JobMatching = () => {
           <h2 className="text-xl font-semibold text-slate-200">
             Results ({results.length})
           </h2>
+
+          {results.length > 0 && (
+            <div className="glass-card p-6 mb-8">
+              <h3 className="text-lg font-medium text-slate-300 mb-4">Match Scores Overview</h3>
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={results.map(r => ({ name: r.name.split(' ')[0], score: r.matchScore }))}>
+                    <XAxis dataKey="name" stroke="#64748b" />
+                    <YAxis stroke="#64748b" domain={[0, 100]} />
+                    <Tooltip 
+                      cursor={{fill: '#334155', opacity: 0.4}}
+                      contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '0.5rem' }}
+                    />
+                    <Bar dataKey="score" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {results.map(res => (
